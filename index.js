@@ -1,314 +1,215 @@
 const words = [
-  "JOKE",
-  "RICH",
-  "FAIR",
-  "DEAR",
-  "ZOOM",
-  "KEYS",
-  "FROG",
-  "VAST",
-  "TIDE",
-  "JUMP",
-  "PONY",
-  "ECHO",
-  "GIFT",
-  "YAWN",
-  "LION",
-  "ZERO",
-  "FUEL",
-  "MINT",
-  "SOFT",
-  "HELP",
-  "FIRM",
-  "QUAD",
-  "WARM",
-  "GLOW",
-  "BOLD",
-  "TREE",
-  "BARK",
-  "KICK",
-  "MOON",
-  "NEST",
-  "PARK",
-  "VIBE",
-  "DARK",
-  "JOIN",
-  "LAZY",
-  "FUNK",
-  "WIND",
-  "RAFT",
-  "GAME",
-  "ROSE",
-  "VEIL",
-  "KISS",
-  "LOVE",
-  "NICE",
-  "QUAD",
-  "YEAR",
-  "ZONE",
-  "WILD",
-  "HOME",
-  "LAMP",
+  "JOKE", "RICH", "FAIR", "DEAR", "ZOOM", "KEYS", "FROG", "VAST", "TIDE", "JUMP",
+  "PONY", "ECHO", "GIFT", "YAWN", "LION", "ZERO", "FUEL", "MINT", "SOFT", "HELP",
+  "FIRM", "QUAD", "WARM", "GLOW", "BOLD", "TREE", "BARK", "KICK", "MOON", "NEST",
+  "PARK", "VIBE", "DARK", "JOIN", "LAZY", "FUNK", "WIND", "RAFT", "GAME", "ROSE",
+  "VEIL", "KISS", "LOVE", "NICE", "QUAD", "YEAR", "ZONE", "WILD", "HOME", "LAMP",
 ];
+
 const hints = [
-  "Something funny",
-  "Wealthy",
-  "Just",
-  "Precious",
-  "Zoom in",
-  "Opens doors",
-  "Amphibian",
-  "Extensive",
-  "Ocean movement",
-  "Leap",
-  "Small horse",
-  "Sound reflection",
-  "Present",
-  "Tired stretch",
-  "Big cat",
-  "Nothing",
-  "Energy source",
-  "Fresh herb",
-  "Gentle",
-  "Assistance",
-  "Stable",
-  "Four-wheel drive",
-  "Warm temperature",
-  "Soft light",
-  "Brave",
-  "Woody plant",
-  "Dog sound",
-  "Strike with foot",
-  "Celestial body",
-  "Bird's home",
-  "Public garden",
-  "Atmosphere",
-  "Dim light",
-  "Come together",
-  "Indolent",
-  "Music genre",
-  "Moving air",
-  "Small boat",
-  "Plaything",
-  "Flower",
-  "Thin covering",
-  "Affectionate touch",
-  "Romantic feeling",
-  "Pleasant",
-  "Four-wheel drive",
-  "Annual period",
-  "Area",
-  "Untamed",
-  "Residence",
-  "Illumination",
+  "Something funny", "Wealthy", "Just", "Precious", "Zoom in", "Opens doors", "Amphibian", "Extensive", "Ocean movement", "Leap",
+  "Small horse", "Sound reflection", "Present", "Tired stretch", "Big cat", "Nothing", "Energy source", "Fresh herb", "Gentle", "Assistance",
+  "Stable", "Four-wheel drive", "Warm temperature", "Soft light", "Brave", "Woody plant", "Dog sound", "Strike with foot", "Celestial body", "Bird's home",
+  "Public garden", "Atmosphere", "Dim light", "Come together", "Indolent", "Music genre", "Moving air", "Small boat", "Plaything", "Flower",
+  "Thin covering", "Affectionate touch", "Romantic feeling", "Pleasant", "Four-wheel drive", "Annual period", "Area", "Untamed", "Residence", "Illumination",
 ];
 
 const guessButton = document.getElementById("guess-button");
 const resetButton = document.getElementById("reset-button");
+const guessTextbox = document.getElementById("guess-textbox");
+const gameStatus = document.getElementById("game-status");
+const remainingChancesValue = document.getElementById("remaining-chances-value");
+const wrongLettersContainer = document.getElementById("wrong-letters-container");
+const wrongLettersDiv = document.getElementById("wrong-letters");
 
 let gameOver = false;
 let guessedLetters = 0;
 let chances = 5;
-
-let wordIndex = Math.floor(Math.random() * 50);
-
-let word = words[wordIndex];
-let hint = hints[wordIndex];
-
+let wordIndex = 0;
+let word = "";
+let hint = "";
 let wrongLetters = [];
 
-document.getElementById("hint").innerHTML =
-  '<span style="font-weight: bold;">Hint: </span>' + hint;
-document.getElementById("remaining-chances").innerHTML =
-  '<span style="font-weight: bold;">Remaining Chances</span><br>' + chances;
-
-function reset() {
-  for (let index = 0; index < 4; index++) {
-    document.getElementById("letter" + (index + 1)).innerHTML = "";
-    document.getElementById("letter" + (index + 1)).style.color = "#00ff1a";
+function updateChancesBadge() {
+  remainingChancesValue.textContent = chances;
+  remainingChancesValue.className = "badge"; // Reset classes
+  if (chances >= 4) {
+    remainingChancesValue.classList.add("bg-success");
+  } else if (chances >= 2) {
+    remainingChancesValue.classList.add("bg-warning", "text-dark");
+  } else {
+    remainingChancesValue.classList.add("bg-danger");
   }
-  document.getElementById("game-status").style.color = "white";
-  document.getElementById("guess-textbox").value = "";
+}
 
-  document.getElementById("game-status").innerHTML = "Guess The Word!!";
+function updateWrongLettersUI() {
+  if (wrongLetters.length === 0) {
+    wrongLettersContainer.style.display = "none";
+    wrongLettersDiv.innerHTML = "";
+  } else {
+    wrongLettersContainer.style.display = "block";
+    wrongLettersDiv.innerHTML = "";
+    wrongLetters.forEach(letter => {
+      const chip = document.createElement("span");
+      chip.className = "wrong-chip animate__animated animate__bounceIn";
+      chip.textContent = letter;
+      wrongLettersDiv.appendChild(chip);
+    });
+  }
+}
 
-  document.getElementById("hint").innerHTML =
-    '<span style="font-weight: bold;">Hint: </span>' + hint;
-  document.getElementById("remaining-chances").innerHTML =
-    '<span style="font-weight: bold;">Remaining Chances</span><br>' + chances;
+function triggerShake(element) {
+  element.classList.remove("animate__animated", "animate__shakeX");
+  void element.offsetWidth; // trigger reflow
+  element.classList.add("animate__animated", "animate__shakeX");
+}
 
-  document.getElementById("wrong-letters").innerHTML = "";
+function resetGame() {
+  chances = 5;
+  guessedLetters = 0;
   wrongLetters = [];
-
   gameOver = false;
+
+  wordIndex = Math.floor(Math.random() * words.length);
+  word = words[wordIndex];
+  hint = hints[wordIndex];
+
+  document.getElementById("hint").innerHTML = `<span class="fw-bold">Hint:</span> ${hint}`;
+
+  gameStatus.textContent = "Guess The Word!!";
+  gameStatus.className = "mb-4 text-muted";
+
+  guessTextbox.value = "";
+  guessTextbox.disabled = false;
+
+  for (let i = 1; i <= 4; i++) {
+    const letterSpan = document.getElementById(`letter${i}`);
+    letterSpan.textContent = "";
+    letterSpan.className = "letter shadow-sm"; // reset classes
+  }
+
+  updateChancesBadge();
+  updateWrongLettersUI();
 }
 
 function win() {
-  chances++;
   gameOver = true;
-  document.getElementById("game-status").innerHTML =
-    "Congrats! You have guessed the word correctly.";
+  guessTextbox.disabled = true;
+  gameStatus.textContent = "Congrats! You guessed it!";
+  gameStatus.className = "mb-4 text-success animate__animated animate__tada";
 
-  document.getElementById("game-status").style.color = "#00ff1a";
+  // Confetti effect
+  if (typeof confetti === "function") {
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 }
+    });
+  }
 }
 
 function lose() {
   gameOver = true;
+  guessTextbox.disabled = true;
+  gameStatus.textContent = "You ran out of chances :(";
+  gameStatus.className = "mb-4 text-danger animate__animated animate__headShake";
 
-  document.getElementById("game-status").innerHTML =
-    "You ran out of chances :(";
-
-  document.getElementById("game-status").style.color = "red";
-
+  // Reveal remaining letters
   for (let i = 0; i < word.length; i++) {
-    if (!document.getElementById("letter" + (i + 1)).innerHTML) {
-      document.getElementById("letter" + (i + 1)).innerHTML = word[i];
-
-      document.getElementById("letter" + (i + 1)).style.color = "red";
+    const letterSpan = document.getElementById(`letter${i + 1}`);
+    if (!letterSpan.textContent) {
+      letterSpan.textContent = word[i];
+      letterSpan.classList.add("missed");
     }
   }
 }
 
-function checkGuess(word) {
-  let guess = document.getElementById("guess-textbox").value;
+function checkGuess() {
+  if (gameOver) return;
 
-  //Checking if input is correct and consists of english letters
+  let guess = guessTextbox.value.toUpperCase();
 
-  const gameStatus = document.getElementById("game-status");
-
-  if (guess.length != 1 && guess.length != 4) {
-    gameStatus.innerHTML =
-      "Please enter a single letter or a full 4-letter word.";
-
-    gameStatus.classList.add("shake");
-
-    gameStatus.addEventListener(
-      "animationend",
-      () => {
-        gameStatus.classList.remove("shake");
-      },
-      { once: true }
-    );
-
+  if (guess.length !== 1 && guess.length !== 4) {
+    gameStatus.textContent = "Enter a single letter or a full 4-letter word.";
+    gameStatus.classList.remove("text-muted");
+    gameStatus.classList.add("text-warning");
+    triggerShake(guessTextbox);
     return;
   }
-  for (let index = 0; index < guess.length; index++) {
-    if (!/^[a-zA-Z]$/.test(guess[index])) {
-      gameStatus.innerHTML =
-        "Make sure your guess consists of English letters.";
 
-      gameStatus.classList.add("shake");
-
-      gameStatus.addEventListener(
-        "animationend",
-        () => {
-          gameStatus.classList.remove("shake");
-        },
-        { once: true }
-      );
+  for (let i = 0; i < guess.length; i++) {
+    if (!/^[A-Z]$/.test(guess[i])) {
+      gameStatus.textContent = "Please use English letters only.";
+      gameStatus.classList.remove("text-muted");
+      gameStatus.classList.add("text-warning");
+      triggerShake(guessTextbox);
       return;
     }
   }
 
-  chances--;
+  // Restore default status
+  gameStatus.textContent = "Keep going!";
+  gameStatus.className = "mb-4 text-muted";
 
-  //Comparing every letter of the user's guess with letters of the word
+  chances--;
 
   for (let i = 0; i < guess.length; i++) {
     let found = false;
+    let currentLetter = guess[i];
 
     for (let j = 0; j < word.length; j++) {
-      if (guess[i].toUpperCase() === word[j].toUpperCase()) {
-        //Check if letter already guessed
-
+      if (currentLetter === word[j]) {
         found = true;
-
-        if (
-          !(document.getElementById("letter" + (j + 1)).innerHTML == word[j])
-        ) {
-          document.getElementById("letter" + (j + 1)).innerHTML = word[j];
-
+        const letterSpan = document.getElementById(`letter${j + 1}`);
+        if (letterSpan.textContent !== word[j]) {
+          letterSpan.textContent = word[j];
+          letterSpan.classList.add("filled", "correct");
           guessedLetters++;
         }
       }
     }
 
-    if (!found && !wrongLetters.includes(guess[i].toUpperCase())) {
-      wrongLetters.push(guess[i].toUpperCase());
+    if (!found && !wrongLetters.includes(currentLetter)) {
+      wrongLetters.push(currentLetter);
     }
 
-    //Guessed 1 letter only and its correct
-
-    if (found && guess.length === 1) chances++;
+    // Reward for correctly guessing a single letter
+    if (found && guess.length === 1) {
+      chances++;
+    }
   }
 
-  document.getElementById("guess-textbox").value = "";
+  guessTextbox.value = "";
+
+  if (guess.length === 4 && guessedLetters === 4 && chances < 5) {
+     // Because guessing the whole word correctly costs a chance initially, we can optionally give it back.
+     // Not modifying original logic too much: chances dropped by 1, but win condition triggers.
+  }
+
+  updateChancesBadge();
+  updateWrongLettersUI();
 
   if (guessedLetters === 4) {
     win();
-  } else if (chances === 0) {
+  } else if (chances <= 0) {
     lose();
   }
+}
 
-  document.getElementById("remaining-chances").innerHTML =
-    '<span style="font-weight: bold;">Remaining Chances</span><br>' + chances;
+resetButton.addEventListener("click", resetGame);
 
-  if (wrongLetters.length != 0) {
-    let wrongLettersString = "";
+guessButton.addEventListener("click", checkGuess);
 
-    for (let index = 0; index < wrongLetters.length; index++) {
-      wrongLettersString += wrongLetters[index] + " ";
-    }
-
-    document.getElementById("wrong-letters").innerHTML =
-      '<span style="font-weight: bold;">Wrong Guessed Letters</span><br>' +
-      wrongLettersString;
-
-    wrongLettersString = "";
+guessTextbox.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    checkGuess();
   }
-}
+});
 
-function loadGame() {
-  console.log(word);
+// Input field auto-uppercase visual feel (it will be uppercased in logic anyway)
+guessTextbox.addEventListener("input", function() {
+  this.value = this.value.toUpperCase();
+});
 
-  //Reset Button Listener
-
-  resetButton.addEventListener("click", function () {
-    //Reset counters
-
-    chances = 5;
-    guessedLetters = 0;
-
-    //Reset word
-    wordIndex = Math.floor(Math.random() * 50);
-
-    word = words[wordIndex];
-    hint = hints[wordIndex];
-
-    reset();
-
-    console.log(word);
-  });
-
-  //Guess button listener
-
-  guessButton.addEventListener("click", function () {
-    if (!gameOver) {
-      checkGuess(word);
-    }
-  });
-
-  //Enter key listener
-
-  document
-    .getElementById("guess-textbox")
-    .addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        if (!gameOver) {
-          checkGuess(word);
-        }
-      }
-    });
-}
-
-loadGame();
+// Initialize game on load
+resetGame();

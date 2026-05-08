@@ -1,127 +1,108 @@
-.game-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 500px;
-    margin-top: 20vh;
+:root {
+  --bg-color: #121213;
+  --card-bg: #1e1e1e;
+  --text-main: #ffffff;
+  --text-muted: #818384;
+  --correct-bg: #538d4e;
+  --wrong-pos-bg: #b59f3b; /* If we ever use it */
+  --wrong-bg: #3a3a3c;
+  --border-color: #3a3a3c;
+  --focus-glow: rgba(83, 141, 78, 0.5);
 }
 
-#game-status {
-    text-align: center;
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: 'Poppins', sans-serif;
+}
+
+.game-card {
+  background-color: var(--card-bg) !important;
+  max-width: 500px;
+  width: 100%;
+}
+
+.title-text {
+  background: linear-gradient(90deg, #00C9FF 0%, #92FE9D 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1px;
 }
 
 .letter {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #00ff1a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 60px;
+  height: 60px;
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-main);
+  background-color: transparent;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.letter.filled {
+  border-color: var(--text-muted);
+}
+
+.letter.correct {
+  background-color: var(--correct-bg);
+  border-color: var(--correct-bg);
+  color: white;
+  animation: flipInX 0.5s ease-out;
+}
+
+.letter.missed {
+  background-color: #dc3545; /* Red for letters missed on lose */
+  border-color: #dc3545;
+  color: white;
+  animation: flipInX 0.5s ease-out;
+}
+
+#guess-textbox {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  border: 2px solid var(--border-color);
+  text-transform: uppercase;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#guess-textbox:focus {
+  border-color: var(--correct-bg);
+  box-shadow: 0 0 10px var(--focus-glow);
+}
+
+#guess-textbox::placeholder {
+  color: var(--text-muted);
+  text-transform: none;
+  font-size: 1rem;
+}
+
+.wrong-chip {
+  background-color: var(--wrong-bg);
+  color: var(--text-main);
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  animation: bounceIn 0.4s ease;
+}
+
+/* Custom animate.css tweaks */
+.animate__animated.animate__shakeX {
+  --animate-duration: 0.5s;
+}
+
+/* Ensure letters wrap if screen gets extremely small, though 4 letters should fit */
+@media (max-width: 400px) {
+  .letter {
     width: 50px;
     height: 50px;
-    text-align: center;
-    font-size: xx-large;
-    padding: 10px;
-    border: 2px;
-    border-color: white;
-    border-style: solid;
-    font-weight: 500;
-}
-
-.letter-container {
-    display: flex;
-    justify-content: space-around;
-    margin: 20px;
-    width: 250px;
-
-}
-
-.guess-textbox {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-}
-
-.guess-container input {
-    margin: 0;
-    width: 50%;
-    height: 30px;
-    font-size: larger;
-}
-
-.guess-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
-    height: 100px;
-
-}
-
-.buttons-container {
-    display: flex;
-    justify-content: space-around;
-    width: 80%;
-}
-
-.button {
-    transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out;
-    transform: scale(1.1);
-    background-color: #1fa42d;
-    font-family: Arial, Helvetica, sans-serif;
-
-}
-
-.headers-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px
-}
-
-#hint {
-    margin-top: 10px;
-}
-
-@keyframes shake {
-    0% {
-        transform: translateX(0)
-    }
-
-    25% {
-        transform: translateX(5px)
-    }
-
-    50% {
-        transform: translateX(-5px)
-    }
-
-    75% {
-        transform: translateX(5px)
-    }
-
-    100% {
-        transform: translateX(0)
-    }
-
-
-}
-
-.shake {
-    animation: shake 0.5s;
-}
-
-#remaining-chances {
-    text-align: center;
-}
-
-#stats-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    margin-top: 15px;
-}
-
-#wrong-letters {
-    text-align: center;
+    font-size: 1.5rem;
+  }
 }
